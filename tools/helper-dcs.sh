@@ -1,5 +1,5 @@
 #!/bin/bash
-ver='0.9.10'
+ver='0.9.11'
 
 ###################################################################################################
 #block root use, keep this as the FIRST lines of code in the script
@@ -989,6 +989,7 @@ menu_troubleshooting(){
       [11]="kill wineserver"
       [12]="install udev rules"
       [13]="install vr registry entries"
+      [14]="symlink helper-install to lutris"
     )
 
     menu_text_zenity="<a href='${url_troubleshooting}'>Troubleshooting resources</a>
@@ -1022,6 +1023,7 @@ dcs logs: ${dir_prefix}/drive_c/users/$USER/Saved Games/DCS/Logs"
       11) kill_wineserver;;
       12) install_udev_rules;;
       13) install_vr_registry_edits;;
+      14) symlink_helper_install_to_lutris;;
       q) exit 0;;
       exit) exit 0;;
       m) menu_main; break;;
@@ -1752,6 +1754,31 @@ install_vr_registry_edits(){ #    run in subshell to avoid collisions with varia
   unset GPU_PCI_IDS
   unset GPU_VID
   unset GPU_PID
+}
+
+symlink_helper_install_to_lutris(){
+  log 'c' "$@"
+  while true; do
+    dir_lutris_prefix="$(query_filepath "enter the full path to your lutris prefix ('path/to/lutris/dcs-world')")"
+    if [ ! -d "$dir_lutris_prefix" ]; then
+      if ! confirm 'the path you specified could not be found. would you like to try again?'; then
+        log 'd' "prefix not found, user canceled"
+        break
+      fi
+    else
+      log 'd' "prefix found: '$dir_lutris_prefix'"
+      break
+    fi
+  done
+  if [ -d "$dir_prefix" ]; then
+    if confirm "WARNING: This will delete the files in your lutris install and symlink your helper install into its place.
+Continue?"; then
+    "$dir_self/symlink-helper-install-to-lutris.sh" "$dir_prefix" "$dir_lutris_prefix"
+    fi
+  else
+    log 'd' "helper install prefix: '$dir_prefix'"
+    notify "Could not find your helper prefix! Doing nothing."
+  fi
 }
 
 firstrun(){
