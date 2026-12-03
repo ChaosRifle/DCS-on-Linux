@@ -1,5 +1,5 @@
 #!/bin/bash
-ver='0.1.0'
+ver='0.2.0'
 # edit the following path to your DCS core game directory.
 PREFIX="/run/media/$USER/SN850X 2TB/games/dcs-world"
 LUTRIS_PREFIX="/run/media/chaos/SN850X 2TB/games/dcs-world-lutris"
@@ -25,24 +25,19 @@ anchor_dir="$(pwd)"
 
 if [ ! "$#" -eq 0 ]; then PREFIX="$1"; LUTRIS_PREFIX="$2"; fi
 
-if [ -d "$PREFIX" ] && [ -d "$LUTRIS_PREFIX" ]; then
+if [ -d "$PREFIX" ] && [ -d "$LUTRIS_PREFIX" ] && [ "$PREFIX" != "$LUTRIS_PREFIX" ]; then
+  echo "p: $PREFIX"
+  echo "l: $LUTRIS_PREFIX"
   cd "$PREFIX/drive_c/Program Files/Eagle Dynamics/DCS World"
   rm -rf "$LUTRIS_PREFIX/drive_c/Program Files/Eagle Dynamics/DCS World"
   ln -sd "$PREFIX/drive_c/Program Files/Eagle Dynamics/DCS World" "$LUTRIS_PREFIX/drive_c/Program Files/Eagle Dynamics"
 
   cd "$PREFIX/drive_c/users/$USER/Saved Games"
-  rm -rf "$LUTRIS_PREFIX/drive_c/users/steamuser/Saved Games/"
-  mkdir -p "$LUTRIS_PREFIX/drive_c/users/steamuser"                     #safety check, should exist unless lutris changes something
-  if [ -d "$LUTRIS_PREFIX/drive_c/users/$USER/Saved Games/" ]; then     # should be handled by lutris symlink, redundant check for safety
-    rm -rf "$LUTRIS_PREFIX/drive_c/users/$USER/Saved Games/"
-    mkdir -p "$LUTRIS_PREFIX/drive_c/users/$USER"                       #safety check, should exist unless lutris changes something
-  fi
-  ln -sd "$PREFIX/drive_c/users/$USER/Saved Games/" "$LUTRIS_PREFIX/drive_c/users/steamuser"
-  if [ ! -d "$LUTRIS_PREFIX/drive_c/users/$USER/Saved Games/" ]; then   # should be handled by lutris symlink, redundant check for safety
-    ln -sd "$PREFIX/drive_c/users/$USER/Saved Games/" "$LUTRIS_PREFIX/drive_c/users/$USER"
-  fi
+  if [ -d "$LUTRIS_PREFIX/drive_c/users/steamuser/Saved Games" ]; then rm -rf "$LUTRIS_PREFIX/drive_c/users/steamuser/Saved Games"; fi
+  if [ ! -d "$LUTRIS_PREFIX/drive_c/users/steamuser" ]; then mkdir -p "$LUTRIS_PREFIX/drive_c/users/steamuser"; fi                # safety check, should exist unless lutris changes something
+  ln -sd "$PREFIX/drive_c/users/$USER/Saved Games" "$LUTRIS_PREFIX/drive_c/users/steamuser"
 else
-  echo "error, lutris or SA prefix was not detected!"
+  echo "error, lutris or SA prefix was not detected, or the paths were identical!!"
   cd "$anchor_dir"
   unset anchor_dir
   exit 1
