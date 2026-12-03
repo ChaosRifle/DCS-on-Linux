@@ -1,13 +1,12 @@
 # If you encounter issues please check the [troubleshooting area](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Troubleshooting)
 
-> [!caution]
-> - Wine 10.15+ is broken on Staging and Stable, and will not allow you to update your game. Avoid this version!
-
+> [!note]
+> you can always add wine to lutris/steam to launch it there if you like, this refers to how it runs under the hood
 
 # Select an installation method:
-- [Wine](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Installation/#Wine) [ **recommended**, fully automated and fastest! - VR incomplete, needs testers ]
-- [Lutris](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Installation/#Lutris) [ recommended for VR use ]
-- [Steam](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Installation/#Steam) [ **NOT** recommended ]
+- [Wine](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Installation/#Wine) [ **recommended**, more maintainable than lutris ]
+- [Lutris](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Installation/#Lutris) [ ]
+- [Steam](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Installation/#Steam) [ **NOT** recommended, clunky ]
 
 
 
@@ -17,8 +16,18 @@
 - 2: ``chmod +x`` all of the scripts in the ``tools`` folder
 - 3: run ``helper-dcs.sh`` to begin a mostly automated installation, select ``install dcs``. please read the prompts carefully, they are important
 - 4: to launch dcs, just run ``launch-dcs.sh`` after installing. running ``launch-dcs.sh -h`` can give more info on available options
-- 4.5: if you want to launch through steam or lutris, simply add the ``launch-dcs.sh`` file with the deisred launch args. playtime tracking,etc will work normally
-- 5: go to [Finalizing install](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Installation/#finalizing-install). you can skip SRS, and Fixerscripts as they are included in the helper, you are now nearly done!
+- 4.5: if you want to launch without VR through steam or lutris, simply add the ``launch-dcs.sh`` file with the deisred launch args. playtime tracking,etc will work normally
+- 5: if you do ***NOT*** need VR, go to [Finalizing install](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Installation/#finalizing-install). you can skip SRS, and Fixerscripts as they are included in the helper, you are now nearly done!
+
+
+- 6vr: if you need VR support, you will need to install ``lutris``(preferably native from your package manager), and follow along with the [guide](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Installation/#Lutris). At step 4 of the lutris guide, UNCHECK the download files option in the installer, and return here.
+- 7vr: run ``helper-dcs.sh``, select ``troubleshooting`` > ``symlink helper-install to lutris``, and provide the install path you gave to lutris. 
+- 7.5vr: Your lutris files are now slaved to the helper's install, you may mod/update from either, but is preffered to use the helper files. Lutris launch will now function as proton, and ``launch-dcs.sh`` will function as wine. 
+
+> [!note]
+> we know this VR implementation is suboptimal, work is being done to get an openxr wine component working to avoid lutris/umu/heroic entirely. If you are talented at wine patches or openxr, please come help!
+
+- 8vr: go to [Finalizing install](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Installation/#finalizing-install). you can skip SRS, and Fixerscripts as they are included in the helper, you are now nearly done!
 
 
 
@@ -27,10 +36,7 @@
 > [!note]
 > for non-VR users, we strongly recommend you use the [helper script](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Installation/#Wine) in this repo instead, you can add the launch command to lutris and have all the advantages of lutris with none of the drawbacks
 
-> [!caution]
-> Lutris staff need to authorize each update. At time of writing (26/06/11) lutris has yet to pull our changes. In the interim, you can select ``install from a local install script`` and use the  ``lutris-installer.yaml`` file in this repo as an alternative to step 2.
-
-- 1: you ***must*** select a lutris default [runner](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Knowledge-Base#runner) before installation. the default 8.26 has several issues and degraded or broken functionality/performance. Open 'Lutris Settings' [1] > ``preferences`` [2] > ``Runners`` [3] > ``Wine Options`` [4] > set ``wine version`` to a [known working runner](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Troubleshooting#known-working-runners) [5] (For VR, you must use proton, we suggest vanilla proton from steam like proton 11) > ``save`` [6]. Unfortunately, lutris' YAML will not allow us to do this for you because the versions included in their API are not suitable for DCS.
+- 1: you ***MUST*** select a lutris default [runner](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Knowledge-Base#runner) before installation. the default 8.26 has several issues and degraded or broken functionality/performance. Open 'Lutris Settings' [1] > ``preferences`` [2] > ``Runners`` [3] > ``Wine Options`` [4] > set ``wine version`` to a [known working runner](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Troubleshooting#known-working-runners) [5] (For VR, you ***MUST*** use proton) > ``save`` [6]. Unfortunately, lutris' YAML will not allow us to do this for you because the versions included in their API are not suitable for DCS.
 <img alt="lutris runner swap" src="https://github.com/user-attachments/assets/0388f8be-028b-4881-90cb-f6fe54a4a8ca" />
 
 > [!note]
@@ -38,19 +44,19 @@
 > - Alternatively, drop runners in ``~/.local/share/lutris/runners/`` if you know what you are doing
 
 > [!caution]
-> - Once the runner is selected and install has begun, do not change major versions because it can corrupt the prefix on lutris (ie, wine to proton, or 9.x to 10.x). Minor version changes are fine.
+> - Once the runner is selected and install has begun, do not change major versions because it can (but not always) corrupt the prefix on lutris (ie, wine to proton, or 9.x to 10.x). Minor version changes are fine.
 > - You will need to reinstall to change major versions (you can copy the games files to skip the download).
 
 - 2: using the [website](https://lutris.net/games/dcs-world/) or lutris app, browse for adding a game, ``DCS World``, then select the ``DoL Community Choice (Latest)`` version and press install.
 <img alt="lutris install game instructions" src="https://github.com/user-attachments/assets/e6a76fbe-7c05-4651-9099-20636fa3fb8a" />
 
-- 3: set your desired filepath for dcs in the lutris menu.
+- 3: set your desired filepath for dcs in the lutris menu, you may want to change the prefix name from ``/dcs-world`` to ``/dcs-world-lutris`` if you are using a shared game drive and will symlink later.
 <img alt="image" src="https://github.com/user-attachments/assets/85ab9027-ec4f-4738-8063-4e04500553c1" />
 
-- 4: follow installer prompts carefully. do NOT change the default filepath here. You may opt to disable the desktop icon, or change the terrain modules to install.
-
 > [!caution]
-> The DCS installer will ask if you want to change filepath, you will leave the value as default (``C:\Program Files\Eagle Dynamics\DCS World``). Changing it during the installer can break things.
+> The DCS installer will ask if you want to change filepath, you will leave the value as default (``C:\Program Files\Eagle Dynamics\DCS World``). Changing it will break things.
+
+- 4: follow installer prompts carefully. do NOT change the default filepath here. You may opt to disable the desktop icon, or change the terrain modules to install.
 
 > [!note]
 > If the installer is not appearing by the end of install, or the game is not launching to main menu once it is complete, restart from step 1 and check your runner is known to work, or proceed to [Troubleshooting](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Troubleshooting)
@@ -401,16 +407,14 @@ linVAM is a community project, housed [here](https://github.com/stele95/LinVAM)
 
 
 #### VR on Steam game install
-- 1: Consult the [VR on Linux](https://wiki.vronlinux.org/#quickstart) site for your [specific headset](https://wiki.vronlinux.org/docs/hardware/#xr-devices) and install the suggested software to interface with OpenXR. This is likely Envision or WiVRn.
-- 2: edit your registry entries [according to vr on linux](https://wiki.vronlinux.org/docs/games/dcs-world/#vr-setup) ((needs verification))[https://github.com/ChaosRifle/DCS-on-Linux/blob/main/CONTRIBUTING.md#needs-verification-tag]
-- 3: set steam launch options `WINEJOYSTICK=0 WINEDLLOVERRIDES='wbemprox=n' PRESSURE_VESSEL_IMPORT_OPENXR_1_RUNTIMES=1  %command% --no-launcher --force_enable_VR --force_OpenXR` ((needs verification))[https://github.com/ChaosRifle/DCS-on-Linux/blob/main/CONTRIBUTING.md#needs-verification-tag]
+- 1: Consult the [VR on Linux](https://wiki.vronlinux.org/#quickstart) site for your [specific headset](https://wiki.vronlinux.org/docs/hardware/#xr-devices) and install the suggested software to interface with ``OpenXR``. This is likely ``Envision`` or ``WiVRn``. ``SteamVR`` is getting better every week, and is usable.
+- 2: set steam launch options `WINEJOYSTICK=0 WINEDLLOVERRIDES='wbemprox=n' PRESSURE_VESSEL_IMPORT_OPENXR_1_RUNTIMES=1  %command% --no-launcher --force_enable_VR --force_OpenXR` [(needs verification)](https://github.com/ChaosRifle/DCS-on-Linux/blob/main/CONTRIBUTING.md#needs-verification-tag)
+- 3: if VR is not working already, you may need to edit your registry entries [as listed here](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Troubleshooting#required-vr-registry-entries)
 
 
 #### VR on Standalone game install
-- 1: Consult the [VR on Linux](https://wiki.vronlinux.org/#quickstart) site for your [specific headset](https://wiki.vronlinux.org/docs/hardware/#xr-devices) and install the suggested software to interface with OpenXR. This is likely Envision or WiVRn.
+- 1: Consult the [VR on Linux](https://wiki.vronlinux.org/#quickstart) site for your [specific headset](https://wiki.vronlinux.org/docs/hardware/#xr-devices) and install the suggested software to interface with ``OpenXR``. This is likely ``Envision`` or ``WiVRn``. ``SteamVR`` is getting better every week, and is usable.
+- 2: launch the game with the arguments needed to enable vr ``--force_enable_VR --force_OpenXR``, and for proton, add the env var ``PRESSURE_VESSEL_IMPORT_OPENXR_1_RUNTIMES: 1``. all automated setups should have done this for you. get your headset connected. On Wine helper or lutris: just hit ``play`` in lutris and select ``DCS VR``. 
 
 > [!note]
-> if using the helper script, use `./launch-dcs.sh -v` (use `./launch-dcs.sh -h` to learn more) and you are done, enjoy VR! 
-> WARNING: You can test launch with ``./launch-dcs.sh -v`` now and see if it is already working. the helper has yet to implement the registry keys, and the ``-v`` launch arg is untested. For now, you may need to follow along with step 2 and onward if not already working. 
-
-- 2: if using another method like lutris or manually created: [vr on linux](https://wiki.vronlinux.org/docs/games/dcs-world/) has further information
+> helper/wine: currently depenedent on proton(and thus lutris). fix in the works, help wanted debugging.
