@@ -1,5 +1,5 @@
 #!/bin/bash
-ver='0.2.2'
+ver='0.2.3'
 
 
 ###################################################################################################
@@ -67,7 +67,8 @@ load_dcs_wine_config() { #in function so it can be modified by switches
   export DXVK_SHADER_CACHE_PATH="$dir_prefix/cache/dxvk"
   export DXVK_STATE_CACHE="1"
   export DXVK_STATE_CACHE_PATH="$dir_prefix/cache/dxvk"
-  export WINEDEBUG='-all,+err,+openxr' # clean up terminal spam  - err, warn, all, openxr (on sclug wine only!),
+  export WINEDEBUG='+err' # clean up terminal spam  - err, warn, all, openxr (on sclug wine only!),
+  #export XR_LOADER_DEBUG='all'
 
   if [ "$use_hud" = '1' ]; then
     export DXVK_HUD='version,api,compiler,opacity=0.3' #full, #fps #,compiler
@@ -190,7 +191,7 @@ Run-Type switches (mutually exclusive, only the first will function unless other
       s) $(launch_srs) & ;; #run in subshell and continue execution
       l) load_dcs_wine_config; "$dir_wine/wine" "$dir_prefix/$dir_dcs/DCS.exe" --in-process-gpu --disable-gpu ;; #--force-disable-VR //  ""--in-process-gpu --disable-gpu"" are electron-app commands to fix white/black launcher
       n) load_dcs_wine_config; "$dir_wine/wine" "$dir_prefix/$dir_dcs/DCS.exe" "--no-launcher" ;;
-      v) load_dcs_wine_config; "$dir_wine/wine" "$dir_prefix/$dir_dcs/DCS.exe" --in-process-gpu --disable-gpu "--no-launcher --force_enable_VR --force_OpenXR";; #added electron launcher args here because --froce_enable_VR clobbers --no-launcher.. waiting on ED to fix to remove this, or, write a patch that changes options.lua to fix it ourselves
+      v) load_dcs_wine_config; echo "error: arg '$arg' is disabled due to current requirements of lutris. if you would like it to work, replace this code with 'env LUTRIS_SKIP_INIT=1 lutris lutris:rungameid/44/DCS%20VR' and edit 44 to be your lutris gameid number for your dcs install." | tee -a "${active_tty}";; #"$dir_wine/wine" "$dir_prefix/$dir_dcs/DCS.exe" --in-process-gpu --disable-gpu "--no-launcher --force_enable_VR --force_OpenXR";; #added electron launcher args here because --froce_enable_VR clobbers --no-launcher.. waiting on ED to fix to remove this, or, write a patch that changes options.lua to fix it ourselves
 
       r) load_dcs_wine_config; "$dir_wine/wine" "$dir_prefix/$dir_dcs/DCS_updater.exe" "repair" ;;
       u) load_dcs_wine_config; "$dir_wine/wine" "$dir_prefix/$dir_dcs/DCS_updater.exe" "update" ;;
