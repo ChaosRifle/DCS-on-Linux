@@ -11,6 +11,9 @@ runner: wine
 script:
   files:
   - stable: https://www.digitalcombatsimulator.com/upload/iblock/959/d33ul8g3arxnzc1ejgdaa8uev8gvmew2/DCS_World_web.exe
+  - options:
+      url: https://raw.githubusercontent.com/ChaosRifle/DCS-on-Linux/85c98d60ee6b3d79ff3c3d53210448187f28464a/mods/dcs%20preset%20files/minimal%20options.lua/options.lua
+      filename: options.lua
   game:
     arch: win64
     args: --no-launcher
@@ -35,6 +38,13 @@ script:
       description: Creating Wine prefix
       name: create_prefix
       prefix: $GAMEDIR
+  - execute:
+      description: creating config directory
+      command: mkdir -p "$GAMEDIR/drive_c/users/steamuser/Saved Games/DCS/Config"
+  - move:
+      description: preloading minimal options.lua config
+      src: options
+      dst: "$GAMEDIR/drive_c/users/steamuser/Saved Games/DCS/Config"
   - task:
       app: corefonts xact_x64 d3dcompiler_47 vcrun2022 win10
       arch: win64
