@@ -106,6 +106,7 @@ launch_srs(){
 
   export WINEPREFIX="$dir_srs_prefix"
   export WINEDEBUG='-all,+err' # clean up terminal spam  - err, warn, all, openxr (on sclug wine only!),
+  unset DOTNET_ROOT DOTNET_ROOT_X64 # unset inherited dotnet path, preventing false dotnet requirement errors
   if [ "$(echo "$dir_srs_prefix" | grep "srs-2.1.1.0")" == "$nil" ]; then #check which version is being launched due to file restructures that happened. "if lacking -2.1.1.0 then do"
     export WINEDLLOVERRIDES='d3d9=n,icu=n,icuin=n,icuuc=n' # d3d9=n fixes rendering of dropdowns to not be black, icu/icuin/icuuc fixes srs installer problems
     "$dir_srs_wine/wine" "$dir_srs_prefix/drive_c/srs/Client/SR-ClientRadio.exe"
