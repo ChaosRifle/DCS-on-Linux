@@ -160,19 +160,19 @@ old resources that contain older, less useful, or duplicate information, but may
 > - workaround: symlink the game into your home folder location, as shown above
 
 > [!important]
-> #### (2026/12/22) **Opentrack is not able to communicate with DCS in Proton - TrackIR does not appear in DCS control settings**
+> #### (date unknown) **Opentrack is not able to communicate with DCS in Proton - TrackIR does not appear in DCS control settings**
 > - As described in the Opentrack [troubleshooting guide](https://github.com/opentrack/opentrack/wiki/common-issues#tracking-does-not-work-for-proton-games)
 > - Opentrack defaults to installing in /usr which can conflict with the Proton pressure vessel. Install opentrack in /opt instead
 > - The below command will get and build Opentrack in the /opt location - use with care
-```bash
- git clone https://github.com/opentrack/opentrack
-  cd opentrack/
-  cmake -B build -G Ninja \
-        -DCMAKE_INSTALL_PREFIX=/opt/opentrack \
-        -DSDK_WINE=ON
-  cmake --build build
-  sudo cmake --install build
-```
+>```bash
+> git clone https://github.com/opentrack/opentrack
+>  cd opentrack/
+>  cmake -B build -G Ninja \
+>        -DCMAKE_INSTALL_PREFIX=/opt/opentrack \
+>        -DSDK_WINE=ON
+>  cmake --build build
+>  sudo cmake --install build
+>```
 
 # SRS issues
 > [!important]
