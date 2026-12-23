@@ -1,5 +1,5 @@
 #!/bin/bash
-ver='0.2.3'
+ver='0.2.4'
 
 
 ###################################################################################################
@@ -58,12 +58,17 @@ load_dcs_wine_config() { #in function so it can be modified by switches
 
   export WINEPREFIX="$dir_prefix"
   export WINEDLLOVERRIDES='wbemprox=n' #wbemprox=n;msdmo=n;dbghelp=n;xaudio2_7=b' ';' separates commands, ',' creates a list ex: 'wbemprox,msdmo=n,b' sets both to use n then b if n fails
-
   export WINE_SIMULATE_WRITECOPY="1" # mandatory for F4 phantom hbui.exe, and probably F14 eventually when jesterV2 is released
+
+  #MESA (AMD/Intel) shader cache
   export MESA_SHADER_CACHE_DIR="$dir_prefix/cache/mesa"
   export MESA_SHADER_CACHE_MAX_SIZE="10G"
+  #Nvidia shader cache
   export __GL_SHADER_DISK_CACHE="1"
+  export __GL_SHADER_DISK_CACHE_SIZE="10737418240"
   export __GL_SHADER_DISK_CACHE_PATH="$dir_prefix/cahce/gl"
+  export __GL_SHADER_DISK_CACHE_SKIP_CLEANUP="1"
+
   export DXVK_SHADER_CACHE_PATH="$dir_prefix/cache/dxvk"
   export DXVK_STATE_CACHE="1"
   export DXVK_STATE_CACHE_PATH="$dir_prefix/cache/dxvk"
