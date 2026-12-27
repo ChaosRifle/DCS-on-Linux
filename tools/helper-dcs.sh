@@ -1,5 +1,5 @@
 #!/bin/bash
-ver='0.9.12'
+ver='0.9.13'
 
 ###################################################################################################
 #block root use, keep this as the FIRST lines of code in the script
@@ -589,7 +589,7 @@ WARNING: this will only work for a stable-release install of dcs - openbeta and 
   export WINE="$dir_prefix/runners/$preferred_dir_wine/bin/wine" #for winetricks
   export WINESERVER="$dir_prefix/runners/$preferred_dir_wine/bin/wineserver" #for winetricks
   send_to_screen "setting up prefix, this may take a few minutes.."
-  winetricks -q corefonts xact_x64 d3dcompiler_47 vcrun2022 win10 dxvk
+  winetricks -q corefonts tahoma xact_x64 d3dcompiler_47 vcrun2022 win10 dxvk
 
 #"$dir_prefix/runners/$preferred_dir_wine/bin/wineserver" -k #ensure that wine isnt running https://linux.die.net/man/1/wineserver
 
@@ -798,7 +798,6 @@ install_srs_2.4.1.0(){
   anchor_dir="$(pwd)"
   # url_srs_latest="$(get_latest_git_release 'gh' 'ciribob/DCS-SimpleRadioStandalone' '.zip')" #     $1_github_or_gitlab    $2_repoOwner/repoName    $3_file_grep_filter
   # archive_srs_latest="$(echo "$url_srs_latest" | cut -d '/' -f9)"
-
   url_srs_2_4_1_0='https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/download/2.4.1.0/DCS-SimpleRadioStandalone-2.4.1.0.zip'
   archive_srs_2_4_1_0='DCS-SimpleRadioStandalone-2.4.1.0.zip'
 
@@ -918,7 +917,7 @@ We have generated the srs hooks for you at '$dir_srs_prefix/files/hook-srs'"
     export WINE="$dir_srs_prefix/runners/$preferred_dir_wine/bin/wine" #for winetricks
     export WINESERVER="$dir_srs_prefix/runners/$preferred_dir_wine/bin/wineserver" #for winetricks
     send_to_screen "setting up prefix, this may take a few minutes.."
-    winetricks -q win10
+    winetricks -q win10 # dotnetdesktop10 is still not in winetricks...
 
     # Temporary manual install of .NET Desktop 10 until winetricks has equivalent built-in command
     mkdir -p "$dir_srs_prefix/files/dotnet10"
@@ -930,78 +929,12 @@ We have generated the srs hooks for you at '$dir_srs_prefix/files/hook-srs'"
 #     export WINEDLLOVERRIDES='icu=n,icuin=n,icuuc=n' #d3d9=n # d3d9=n fixes rendering of dropdowns to not be black, icu/icuin/icuuc fixes srs installer problems
 #     "$dir_srs_prefix/runners/$preferred_dir_wine/bin/wine" "$dir_srs_prefix/drive_c/srs/Client/SR-ClientRadio.exe" # test run
     cd "$anchor_dir"
-    send_to_screen "SRS installed"
+    send_to_screen "SRS 2.4.1.0 installed"
   fi
 
   # export WINEPREFIX="$dir_srs_prefix"
   # "$dir_srs_prefix/runners/$(cat "$dir_srs_prefix/runners/$cfg_preferred_dir_wine")/bin/regedit"
 
-}
-
-install_srs_2.3.4.0(){
-  log 'c' "$@"
-  anchor_dir="$(pwd)"
-
-  dir_srs_install="$(query_filepath 'Select the directory to install SRS')"
-  if [ ! -d "$dir_srs_install" ]; then
-    notify 'invalid path, directory doesnt exist!. exiting'
-    return
-  fi
-  dir_srs_prefix="$dir_srs_install/srs-2.3.4.0"
-  log 'd' "srs install path: $dir_srs_install"
-  log 'd' "srs install prefix: $dir_srs_prefix"
-
-  echo "$dir_srs_prefix" > "$dir_cfg/$cfg_dir_srs_prefix"
-
-  if [ -d "$dir_srs_prefix" ]; then
-    notify 'srs prefix already exits, terminating'
-    exit
-  else
-    mkdir -p "$dir_srs_prefix/cache" "$dir_srs_prefix/runners" "$dir_srs_prefix/files/hook-srs/Scripts" "$dir_srs_prefix/files/hook-srs/Mods/Services" "$dir_srs_prefix/drive_c/srs"
-
-    cd "$dir_srs_prefix/drive_c/srs"
-    wget "$url_srs_2_3_4_0" #--force-progress
-    unzip "$archive_srs_2_3_4_0"
-
-    cp -r "$dir_srs_prefix/drive_c/srs/Scripts/DCS-SRS" "$dir_srs_prefix/files/hook-srs/Mods/Services"
-    cp -r "$dir_srs_prefix/drive_c/srs/Scripts/Hooks" "$dir_srs_prefix/files/hook-srs/Scripts"
-    cp -r "$dir_srs_prefix/drive_c/srs/Scripts/Export.lua" "$dir_srs_prefix/files/hook-srs/Scripts"
-
-    if [ -d "$dir_prefix" ]; then
-      temp_srs_warning="Will you install the srs hooks yourself?
-We have generated the hooks for you at '$dir_srs_prefix/files/hook-srs'
-
-WARNING: Due to case folding and dcs jank, we STRONGLY recommend using a mod manager to avoid problems.
-( https://github.com/ChaosRifle/DCS-on-Linux/wiki/Installation#mod-manager )"
-      if ! confirm "$temp_srs_warning"; then
-        cp -r "$dir_srs_prefix/files/hook-srs/Mods" "$dir_prefix/$subdir_dcs_savedgames"
-        cp -r "$dir_srs_prefix/files/hook-srs/Scripts" "$dir_prefix/$subdir_dcs_savedgames"
-        echo 'srs hook installed via raw copy... hope it doesnt break later.'
-      fi
-      unset $temp_srs_warning
-    else
-      notify "Please place the SRS hooks in your '$subdir_dcs_savedgames' directory using a mod manager
-( https://github.com/ChaosRifle/DCS-on-Linux/wiki/Installation#mod-manager )
-We have generated the srs hooks for you at '$dir_srs_prefix/files/hook-srs'"
-    fi
-
-    install_prefix_runner 'srs' "$url_wine_11_staging" #    $1_dcs_or_srs   $2_url_forced_selection_runner
-    preferred_dir_wine="$(cat "$dir_srs_prefix/runners/$cfg_preferred_dir_wine")"
-
-    cd "$dir_srs_prefix"
-    export WINEDEBUG='-all,+warn' # clean up terminal spam
-    export WINEPREFIX="$dir_srs_prefix"
-    export WINE="$dir_srs_prefix/runners/$preferred_dir_wine/bin/wine" #for winetricks
-    export WINESERVER="$dir_srs_prefix/runners/$preferred_dir_wine/bin/wineserver" #for winetricks
-    send_to_screen "setting up prefix, this may take a few minutes.."
-    winetricks -q dotnetdesktop9 win10
-
-#     export WINEPREFIX="$dir_srs_prefix"
-#     export WINEDLLOVERRIDES='icu=n,icuin=n,icuuc=n' #d3d9=n # d3d9=n fixes rendering of dropdowns to not be black, icu/icuin/icuuc fixes srs installer problems
-#     "$dir_srs_prefix/runners/$preferred_dir_wine/bin/wine" "$dir_srs_prefix/drive_c/srs/Client/SR-ClientRadio.exe" # test run
-    cd "$anchor_dir"
-    send_to_screen 'SRS 2.3.4.0 installed'
-  fi
 }
 
 install_srs_2.1.1.0(){
@@ -1248,11 +1181,10 @@ menu_srs(){
   log 'c' "$@"
   while true; do
     menu=(
-      [0]="Install SRS latest"
+      [0]="Install SRS latest (2500 is broken right now)"
       [1]="change target SRS prefix"
       [2]="install SRS 2.4.1.0"
-      [3]="Install SRS 2.3.4.0"
-      [4]="Install SRS 2.1.1.0 (EAM functionaing)"
+      [3]="Install SRS 2.1.1.0 (EAM functionaing)"
     )
 
     menu_text_zenity="<a href='${url_troubleshooting}'>Troubleshooting resources</a>
@@ -1271,7 +1203,6 @@ DoL Matrix chat/help server: ${url_matrix}"
       0) install_srs_latest;;
       1) select_target_srs_prefix;;
       2) install_srs_2.4.1.0;;
-      3) install_srs_2.3.4.0;;
       4) install_srs_2.1.1.0;;
       q) exit 0;;
       exit) exit 0;;
