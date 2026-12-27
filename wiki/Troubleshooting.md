@@ -50,6 +50,7 @@
 
 ## current required dependencies
 - ``corefonts``
+- ``tahoma`` for launcher window, thanks [bwRavencl](https://github.com/ValveSoftware/Proton/issues/1722#issuecomment-8108647010)
 - ``xact_x64``
 - ``d3dcompiler_47``
 - ``vcrun2022``
@@ -61,6 +62,13 @@
 - dcs updater: ``drive_c/Program Files/Eagle Dynamics/DCS World/autoupdate_log.txt``
 - helper scripts: ``~/.local/state/dcs-on-linux``
 - proton: set env vars ``PROTON_LOG=1`` and ``PROTON_LOG_DIR=$path-to-desired-directory/`` to dump to said location
+
+## How to read dcs.log files
+- crashes of dcs will almost always be caught in dcs.log, with the exceptions of some mods. uninstall all mods to confirm the crash is not the fault of an un-updated mod and produce clean log files.
+- DCS logs have three main ways to troubleshoot the issue:
+- 1: stacktrace: after the line ``try to write dump information`` you will be given some information. If it points directly at a .lua file, that is the issue.
+- 2: context before the stacktrace: in cases where the stacktrace information is generic, checking what happened right before the crash is helpful. For example, if the last line before the game crashed was something like ``loading "VoiceChat":``, its a safe bet voicechat, or possibly the thing that would load right after it, is at fault
+- 3: omissions of typical information: A normal launch of the game is expected to have all the normal log entries. Missing those entires indicates a problem. For example, mounting the dcs drive with ``noatime`` will fail to load options.lua, which later results in concatenating a nil value for render distances, presumably that value from options.lua. In the log file, this manifests as a lack of the options.lua logging entry. Having a working clients log file to check against can be very helpful in this
 
 ## required VR registry entries
 - ``reg add 'HKEY_CURRENT_USER\Software\Wine\VR' /v openxr_vulkan_device_vid /t REG_DWORD /d "${GPU_VID}" /f`` - note, may not be required at this time
@@ -183,6 +191,12 @@ old resources that contain older, less useful, or duplicate information, but may
 
 
 # DCS issues
+> [!important]
+> #### (date unknown) **noatime drive mount flag resulting in failure to load options.lua, eventually crashing dcs**
+> - ``noatime`` drive mounting flag for your game install drive is the cause. The [Arch Wiki](https://wiki.archlinux.org/title/Fstab#atime_options) explains that ``relatime`` would be a better option for programs needing access times
+> - btrfs users can create a dcs subvolume and mount it separately to remove the ``noatime`` mounting options to retain the benefits on other games for the same drive.
+> - Note, some distros ship with this enabled by default, like CachyOS.
+
 > [!important]
 > #### (2026/06/12) **edCefRenderProcess.exe crashes and hbui doesnt work**
 > - unclear the cause, but can be fixed by switching to wine staging patchset. wine 10.10/10.11 from kron4ek is affected
