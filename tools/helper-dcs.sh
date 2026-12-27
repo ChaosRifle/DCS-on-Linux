@@ -1,5 +1,5 @@
 #!/bin/bash
-ver='0.9.11'
+ver='0.9.12'
 
 ###################################################################################################
 #block root use, keep this as the FIRST lines of code in the script
@@ -57,6 +57,9 @@ archive_srs_2_1_1_0='DCS-SimpleRadioStandalone-2.1.1.0.zip'
 
 url_srs_2_3_4_0='https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/download/2.3.4.0/DCS-SimpleRadioStandalone-2.3.4.0.zip'
 archive_srs_2_3_4_0='DCS-SimpleRadioStandalone-2.3.4.0.zip'
+
+url_srs_2_4_1_0='https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/download/2.4.1.0/DCS-SimpleRadioStandalone-2.4.1.0.zip'
+archive_srs_2_4_1_0='DCS-SimpleRadioStandalone-2.4.1.0.zip'
 
 url_dotnet10='https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.3/windowsdesktop-runtime-10.0.3-win-x64.exe' # used for srs latest, unfortunately winetricks lacks dotnetdesktop10
 file_dotnet10='windowsdesktop-runtime-10.0.3-win-x64.exe'
@@ -739,6 +742,151 @@ continuing with installation"
     fi
     cp -r "$dir_srs_prefix/drive_c/srs/Scripts/DCS-SRS" "$dir_srs_prefix/files/hook-srs/Mods/Services"
     cp -r "$dir_srs_prefix/drive_c/srs/Scripts/Hooks" "$dir_srs_prefix/files/hook-srs/Scripts"
+    # cp -r "$dir_srs_prefix/drive_c/srs/Scripts/Export.lua" "$dir_srs_prefix/files/hook-srs/Scripts" #removed on srs 2.5.0.0 revision deleting this component
+    if [ -d "$dir_prefix" ]; then
+      temp_srs_warning="Will you install the srs hooks yourself?
+We have generated the hooks for you at '$dir_srs_prefix/files/hook-srs'
+
+WARNING: Due to case folding and dcs jank, we STRONGLY recommend using a mod manager to avoid problems.
+( https://github.com/ChaosRifle/DCS-on-Linux/wiki/Installation#mod-manager )"
+      if ! confirm "$temp_srs_warning"; then
+        cp -r "$dir_srs_prefix/files/hook-srs/Mods" "$dir_prefix/$subdir_dcs_savedgames"
+        cp -r "$dir_srs_prefix/files/hook-srs/Scripts" "$dir_prefix/$subdir_dcs_savedgames"
+        echo 'srs hook installed via raw copy... hope it doesnt break later.'
+      fi
+      unset $temp_srs_warning
+    else
+      notify "Please place the SRS hooks in your '$subdir_dcs_savedgames' directory using a mod manager
+( https://github.com/ChaosRifle/DCS-on-Linux/wiki/Installation#mod-manager )
+We have generated the srs hooks for you at '$dir_srs_prefix/files/hook-srs'"
+    fi
+
+    install_prefix_runner 'srs' "$url_wine_11_staging" #    $1_dcs_or_srs   $2_url_forced_selection_runner
+    preferred_dir_wine="$(cat "$dir_srs_prefix/runners/$cfg_preferred_dir_wine")"
+    PATH_WINE_SRS="$dir_srs_prefix/runners/$preferred_dir_wine/bin"
+
+    export WINEPREFIX="$dir_srs_prefix"
+    "$PATH_WINE_SRS/wine" reg add 'HKEY_CURRENT_USER\SOFTWARE\DCS-SR-Standalone' /v "SRPathStandalone" /t REG_SZ /d "C:\srs" /f
+
+    cd "$dir_srs_prefix"
+    export WINEPREFIX="$dir_srs_prefix"
+    export WINE="$dir_srs_prefix/runners/$preferred_dir_wine/bin/wine" #for winetricks
+    export WINESERVER="$dir_srs_prefix/runners/$preferred_dir_wine/bin/wineserver" #for winetricks
+    send_to_screen "setting up prefix, this may take a few minutes.."
+    winetricks -q win10
+
+    # Temporary manual install of .NET Desktop 10 until winetricks has equivalent built-in command
+    mkdir -p "$dir_srs_prefix/files/dotnet10"
+    cd "$dir_srs_prefix/files/dotnet10"
+    wget "$url_dotnet10"
+    "$dir_srs_prefix/runners/$preferred_dir_wine/bin/wine" "$dir_srs_prefix/files/dotnet10/$file_dotnet10"
+
+#     export WINEPREFIX="$dir_srs_prefix"
+#     export WINEDLLOVERRIDES='icu=n,icuin=n,icuuc=n' #d3d9=n # d3d9=n fixes rendering of dropdowns to not be black, icu/icuin/icuuc fixes srs installer problems
+#     "$dir_srs_prefix/runners/$preferred_dir_wine/bin/wine" "$dir_srs_prefix/drive_c/srs/Client/SR-ClientRadio.exe" # test run
+    cd "$anchor_dir"
+    send_to_screen "SRS installed"
+  fi
+
+  # export WINEPREFIX="$dir_srs_prefix"
+  # "$dir_srs_prefix/runners/$(cat "$dir_srs_prefix/runners/$cfg_preferred_dir_wine")/bin/regedit"
+
+}
+
+install_srs_2.4.1.0(){
+  log 'c' "$@"
+  anchor_dir="$(pwd)"
+  # url_srs_latest="$(get_latest_git_release 'gh' 'ciribob/DCS-SimpleRadioStandalone' '.zip')" #     $1_github_or_gitlab    $2_repoOwner/repoName    $3_file_grep_filter
+  # archive_srs_latest="$(echo "$url_srs_latest" | cut -d '/' -f9)"
+
+  url_srs_2_4_1_0='https://github.com/ciribob/DCS-SimpleRadioStandalone/releases/download/2.4.1.0/DCS-SimpleRadioStandalone-2.4.1.0.zip'
+  archive_srs_2_4_1_0='DCS-SimpleRadioStandalone-2.4.1.0.zip'
+
+  dir_srs_install="$(query_filepath 'Select the directory to install SRS')"
+  if [ ! -d "$dir_srs_install" ]; then
+    notify 'invalid path, directory doesnt exist!. exiting'
+    return
+  fi
+  dir_srs_prefix="$dir_srs_install/srs-2.4.1.0"
+  log 'd' "srs install path: $dir_srs_install"
+  log 'd' "srs install prefix: $dir_srs_prefix"
+
+  #runtype detection 0=fresh clean install, 1=file install, 2=prefix reinstall
+  unset runtype
+  if [ -d "$dir_srs_install/temp-srs-configs" ]; then
+    notify "'temp-srs-configs' folder has been detected. A previous execution did not fully clean things up, it would be unsafe for the script to perform any actions. Check your logs for previous executions warning about this. exiting"
+    return
+  fi
+  if [ -d "$dir_srs_prefix" ]; then
+    if [ -d "$dir_srs_prefix/drive_c/srs" ]; then
+      if confirm "'srs-2.4.1.0' prefix detected, continue with consume-existing-prefix install? (will reuse your existing configs to reinstall srs)"; then
+        runtype=2
+        dir_sacrificial_prefix="$dir_srs_prefix"
+        mkdir "$dir_srs_install/temp-srs-configs"
+        log 'd' "sacrificial path: $dir_sacrificial_prefix/drive_c/srs/"
+        log 'd' "temp path: $dir_srs_install/temp-srs-configs"
+        mv "$dir_sacrificial_prefix"/drive_c/srs/*.cfg "$dir_srs_install/temp-srs-configs"
+        mv "$dir_sacrificial_prefix"/drive_c/srs/*.csv "$dir_srs_install/temp-srs-configs"
+        if ! [[ ( -n $(find "$dir_sacrificial_prefix/drive_c/srs/" -maxdepth 1 -type f -name "*.csv") ) ]] && ! [[ ( -n $(find "$dir_sacrificial_prefix/drive_c/srs/" -maxdepth 1 -type f -name "*.cfg") ) ]]; then
+          log 'd' "backed up srs configs to '$dir_srs_install/temp-srs-configs', removing old prefix"
+          log 'd' "files backed up: $(ls -l "$dir_srs_install/temp-srs-configs")"
+          rm -rf "$dir_sacrificial_prefix"
+          unset dir_sacrificial_prefix
+        else
+          mv "$dir_srs_install"/temp-srs-configs/*.cfg "$dir_sacrificial_prefix/drive_c/srs"
+          mv "$dir_srs_install"/temp-srs-configs/*.csv "$dir_sacrificial_prefix/drive_c/srs"
+          rm -d "$dir_srs_install/temp-srs-configs"
+          if [ ! -d "$dir_srs_install/temp-srs-configs" ]; then
+            log 'd' "sucessfully undid config relocation due to a detected error"
+            notify "files were unable to be properly moved and the actions taken have been undone. exiting"
+          else
+            log 'x' "check files at '$dir_srs_install/temp-srs-configs' and '$dir_sacrificial_prefix/drive_c/srs', the files were not able to be moved back properly. Please report this occurance with your log files, this should never happen"
+            notify "files were unable to be properly moved and attempting to undo this error has failed.
+Please report this with your log files, this should not happen.
+
+Your files may be split between '$dir_srs_install/temp-srs-configs' and '$dir_sacrificial_prefix/drive_c/srs'.
+
+exiting"
+          fi
+          unset dir_sacrificial_prefix
+          unset runtype
+          return
+        fi
+      else
+        notify "It will not be possible to install a prefix here without sacrifice of the existing prefix. Please choose a different install path or remove/rename the existing prefix '$dir_srs_prefix'. exiting"
+        return
+      fi
+    else
+      notify "an exiting prefix (srs-2.4.1.0) was detected, without drive_c/srs. We do not want to risk loss of configs, so will not act. It is not be possible to install a prefix in this directory without sacrifice of the existing prefix. Please choose a different install path or remove/rename the existing prefix '$dir_srs_prefix'. If you think this is wrong, ensure the existing prefix has srs installed to '../drive_c/srs'. exiting"
+      return
+    fi
+  fi
+  echo "$dir_srs_prefix" > "$dir_cfg/$cfg_dir_srs_prefix"
+
+  if [ ! -d "$dir_srs_prefix" ]; then
+    mkdir -p "$dir_srs_prefix/cache" "$dir_srs_prefix/runners" "$dir_srs_prefix/files/hook-srs/Scripts" "$dir_srs_prefix/files/hook-srs/Mods/Services" "$dir_srs_prefix/drive_c/srs"
+
+    cd "$dir_srs_prefix/drive_c/srs"
+    wget "$url_srs_2_4_1_0" #--force-progress
+    unzip "$archive_srs_2_4_1_0"
+    if [ "$runtype" -eq 2 ]; then
+      mv -f "$dir_srs_install"/temp-srs-configs/*.cfg "$dir_srs_prefix/drive_c/srs"
+      mv -f "$dir_srs_install"/temp-srs-configs/*.csv "$dir_srs_prefix/drive_c/srs"
+      mkdir -p "$dir_srs_prefix/drive_c/srs/DoL-script-failed-filetransfer"
+      mv -f "$dir_srs_install"/temp-srs-configs/* "$dir_srs_prefix/drive_c/srs/DoL-script-failed-filetransfer"
+      rm -d "$dir_srs_prefix/drive_c/srs/DoL-script-failed-filetransfer"
+      rm -rf "$dir_srs_install/temp-srs-configs"
+      if [ -d "$dir_srs_prefix/drive_c/srs/DoL-script-failed-filetransfer" ]; then
+        notify "some files were not properly handled, but were retained at '$dir_srs_prefix/drive_c/srs/DoL-script-failed-filetransfer'
+files retained:
+$(ls -l "$dir_srs_prefix/drive_c/srs/DoL-script-failed-filetransfer")
+
+continuing with installation"
+      fi
+      unset runtype
+    fi
+    cp -r "$dir_srs_prefix/drive_c/srs/Scripts/DCS-SRS" "$dir_srs_prefix/files/hook-srs/Mods/Services"
+    cp -r "$dir_srs_prefix/drive_c/srs/Scripts/Hooks" "$dir_srs_prefix/files/hook-srs/Scripts"
     cp -r "$dir_srs_prefix/drive_c/srs/Scripts/Export.lua" "$dir_srs_prefix/files/hook-srs/Scripts"
     if [ -d "$dir_prefix" ]; then
       temp_srs_warning="Will you install the srs hooks yourself?
@@ -1102,8 +1250,9 @@ menu_srs(){
     menu=(
       [0]="Install SRS latest"
       [1]="change target SRS prefix"
-      [2]="Install SRS 2.3.4.0"
-      [3]="Install SRS 2.1.1.0 (EAM functionaing)"
+      [2]="install SRS 2.4.1.0"
+      [3]="Install SRS 2.3.4.0"
+      [4]="Install SRS 2.1.1.0 (EAM functionaing)"
     )
 
     menu_text_zenity="<a href='${url_troubleshooting}'>Troubleshooting resources</a>
@@ -1121,8 +1270,9 @@ DoL Matrix chat/help server: ${url_matrix}"
     case "$input" in
       0) install_srs_latest;;
       1) select_target_srs_prefix;;
-      2) install_srs_2.3.4.0;;
-      3) install_srs_2.1.1.0;;
+      2) install_srs_2.4.1.0;;
+      3) install_srs_2.3.4.0;;
+      4) install_srs_2.1.1.0;;
       q) exit 0;;
       exit) exit 0;;
       m) menu_main; break;;
