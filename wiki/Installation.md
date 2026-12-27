@@ -17,17 +17,17 @@
 - 3: run ``helper-dcs.sh`` to begin a mostly automated installation, select ``install dcs``. please read the prompts carefully, they are important
 - 4: to launch dcs, just run ``launch-dcs.sh`` after installing. running ``launch-dcs.sh -h`` can give more info on available options
 - 4.5: if you want to launch without VR through steam or lutris, simply add the ``launch-dcs.sh`` file with the deisred launch args. playtime tracking,etc will work normally
-- 5: if you do ***NOT*** need VR, go to [Finalizing install](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Installation/#finalizing-install). you can skip SRS, and Fixerscripts as they are included in the helper, you are now nearly done!
+- 5: if you do ***NOT*** need VR, go to [Finalizing install](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Installation/#finalizing-install). you are now nearly done!
 
 
-- 6vr: if you need VR support, you will need to install ``lutris``(preferably native from your package manager), and follow along with the [guide](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Installation/#Lutris). At step 4 of the lutris guide, UNCHECK the download files option in the installer, and return here.
+- 6vr: if you need VR support, you will need to install ``lutris``(preferably native from your package manager), and follow along with the [guide](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Installation/#Lutris) and modify its instructions: At step 4 of the lutris guide, UNCHECK the download files option in the installer, and return here.
 - 7vr: run ``helper-dcs.sh``, select ``troubleshooting`` > ``symlink helper-install to lutris``, and provide the install path you gave to lutris. 
 - 7.5vr: Your lutris files are now slaved to the helper's install, you may mod/update from either, but is preffered to use the helper files. Lutris launch will now function as proton, and ``launch-dcs.sh`` will function as wine. 
 
 > [!note]
 > we know this VR implementation is suboptimal, work is being done to get an openxr wine component working to avoid lutris/umu/heroic entirely. If you are talented at wine patches or openxr, please come help!
 
-- 8vr: go to [Finalizing install](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Installation/#finalizing-install). you can skip SRS, and Fixerscripts as they are included in the helper, you are now nearly done!
+- 8vr: go to [Finalizing install](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Installation/#finalizing-install). you are now nearly done!
 
 
 
@@ -185,6 +185,11 @@ We recommend [Limo](https://github.com/limo-app/limo). The flatpak will work jus
 
 
 ## SRS
+
+> [!note]
+> SRS v2.5.0.0 is broken, please use 2.4.1.0 for now. if you find a solution for 2.5.0.0 freezing itself and pausing DCS loading on slot-in, please report it to a maintainer. 
+> Last known working EAM version is 2.1.1.0. If you require EAM (you would know if you do) then also install a copy of that for your EAM nights.
+
 ### SRS automated
 - 1: Download this repo's ``tools`` folder (can be done with ``git clone https://github.com/ChaosRifle/DCS-on-Linux.git``), you may rename the ``tools`` folder and place it anywhere, but keep all the scripts in the same folder
 - 2: ``chmod +x`` all of the scripts in the ``tools`` folder
@@ -192,20 +197,20 @@ We recommend [Limo](https://github.com/limo-app/limo). The flatpak will work jus
 - 4: to launch srs, just run ``launch-dcs.sh -s`` after installing. running ``launch-dcs.sh -h`` can give more info on available options
 
 
-### SRS v2.3.4.0 (+)
+### SRS manual
 > [!note]
-> SRS v2.3.4.0 seems to work now. If the following does not work for you, revert to [v2.1.1.0](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Installation#srs-v2110). Assuming you've installed Wine Staging 10.20+ on your system, follow the below steps:
+> Assuming you've installed Wine Staging 10.20+ on your system, follow the below steps:
 
 - 1: Create a new wine prefix (e.g. dcs-srs)
-- 2: Download [.NET Desktop Runtime v 9.X](https://dotnet.microsoft.com/en-us/download/dotnet/9.0) - As of January 2026, 9.0.12 is the latest 9.X version.
+- 2: Download the appropriate .NET version, currently 2.4.1.0 uses [.NET Desktop Runtime v 10.X](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) - As of January 2026, 9.0.12 is the latest 9.X version.
 - 3: Install the downloaded .NET Desktop Runtime
 ```bash 
-WINEPREFIX=/path/to/new-prefix/dcs-srs wine /path/to/winedesktop-runtime-9.x.x-win-x64.exe
+WINEPREFIX=/path/to/new-prefix/dcs-srs wine /path/to/winedesktop-runtime-x.x.x-win-x64.exe
 ```
-- 4: Download [SRS v2.3.4.0 installer](https://github.com/ciribob/DCS-SimpleRadioStandalone/releases) and extract it
+- 4: Download [SRS vx.x.x.x installer](https://github.com/ciribob/DCS-SimpleRadioStandalone/releases) and extract it
 - 5: Install SRS
 ```bash
-WINEPREFIX=/path/to/new-prefix/dcs-srs wine /path/to/DCS-SimpleRadioStandalone-2.3.x.x/Installer.exe
+WINEPREFIX=/path/to/new-prefix/dcs-srs wine /path/to/DCS-SimpleRadioStandalone-x.x.x.x/Installer.exe
 ```
 - **UNCHECK the ``Install DCS Client Scripts`` box**
 - 6: Open the ``prefix configuration`` [1] and go to ``Libraries`` [2]
@@ -407,14 +412,17 @@ linVAM is a community project, housed [here](https://github.com/stele95/LinVAM)
 
 
 #### VR on Steam game install
-- 1: Consult the [VR on Linux](https://wiki.vronlinux.org/#quickstart) site for your [specific headset](https://wiki.vronlinux.org/docs/hardware/#xr-devices) and install the suggested software to interface with ``OpenXR``. This is likely ``Envision`` or ``WiVRn``. ``SteamVR`` is getting better every week, and is usable.
+- 1: Consult the [VR on Linux](https://wiki.vronlinux.org/#quickstart) site for your [specific headset](https://wiki.vronlinux.org/docs/hardware/#xr-devices) and install the suggested software to interface with ``OpenXR``. This is likely ``SteamVR``, ``Envision`` or ``WiVRn``
 - 2: set steam launch options `WINEJOYSTICK=0 WINEDLLOVERRIDES='wbemprox=n' PRESSURE_VESSEL_IMPORT_OPENXR_1_RUNTIMES=1  %command% --no-launcher --force_enable_VR --force_OpenXR` [(needs verification)](https://github.com/ChaosRifle/DCS-on-Linux/blob/main/CONTRIBUTING.md#needs-verification-tag)
+- 2.5: wivrn users will need to add the wivrn parameter that looks like (but may have a different filepath) ``PRESSURE_VESSEL_FILESYSTEMS_RW=/var/lib/flatpak/app/io.github.wivrn.wivrn`` into the list from step 2
 - 3: if VR is not working already, you may need to edit your registry entries [as listed here](https://github.com/ChaosRifle/DCS-on-Linux/wiki/Troubleshooting#required-vr-registry-entries)
 
 
 #### VR on Standalone game install
-- 1: Consult the [VR on Linux](https://wiki.vronlinux.org/#quickstart) site for your [specific headset](https://wiki.vronlinux.org/docs/hardware/#xr-devices) and install the suggested software to interface with ``OpenXR``. This is likely ``Envision`` or ``WiVRn``. ``SteamVR`` is getting better every week, and is usable.
+- 1: Consult the [VR on Linux](https://wiki.vronlinux.org/#quickstart) site for your [specific headset](https://wiki.vronlinux.org/docs/hardware/#xr-devices) and install the suggested software to interface with ``OpenXR``. This is likely ``SteamVR``, ``Envision`` or ``WiVRn``
 - 2: launch the game with the arguments needed to enable vr ``--force_enable_VR --force_OpenXR``, and for proton, add the env var ``PRESSURE_VESSEL_IMPORT_OPENXR_1_RUNTIMES: 1``. all automated setups should have done this for you. get your headset connected. On Wine helper or lutris: just hit ``play`` in lutris and select ``DCS VR``. 
+- 2.5: wivrn users will need to add the wivrn parameter that looks like (but may have a different filepath) ``PRESSURE_VESSEL_FILESYSTEMS_RW=/var/lib/flatpak/app/io.github.wivrn.wivrn`` into their Environment Variables on lutris
+
 
 > [!note]
 > helper/wine: currently depenedent on proton(and thus lutris). fix in the works, help wanted debugging.
